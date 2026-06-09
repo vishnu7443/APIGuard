@@ -1,0 +1,130 @@
+You are building the frontend for APIGuard — a developer-focused SaaS that lets startups manage API keys, enforce rate limits, and track usage per key.
+
+Aesthetic direction: Dark-mode-first, terminal/code-editor energy. Think Linear meets Vercel meets a security dashboard. Monospace accents for keys and metrics, sharp geometry, high-contrast. NOT a generic purple-gradient SaaS. NOT rounded bubbly buttons. This should look like something a senior engineer at Stripe would use.
+
+Color palette:
+- Background: #0A0A0B (near-black)
+- Surface: #111113
+- Border: #1E1E22
+- Primary accent: #4F8EF7 (electric blue)
+- Success: #22C55E
+- Warning: #F59E0B
+- Danger: #EF4444
+- Text primary: #F1F0EE
+- Text muted: #71717A
+- Mono font: JetBrains Mono (for keys, numbers, code)
+- UI font: Geist or DM Sans
+
+Tech stack: Next.js 14 App Router, Tailwind CSS, shadcn/ui, Recharts for charts, Lucide icons.
+
+
+Build the marketing landing page at route / (app/page.tsx).
+
+Required sections in order:
+
+NAVBAR: Logo (APIGuard wordmark in JetBrains Mono), nav links: Docs / Pricing / GitHub, CTA button: Get API Key (filled, accent blue). Sticky on scroll with backdrop blur.
+
+HERO: Large headline — two lines — line 1 normal weight: API key management, line 2 bold + accent color: without the boilerplate. Subtext: One SDK call to validate, rate-limit, and track every API key. Animated terminal/code block on the right showing the 5-line SDK integration. Two CTAs: Start for free (filled) and View docs (ghost). Small social proof line below: Trusted by X developers.
+
+HOW IT WORKS: 3-step horizontal flow with connector lines. Step 1: Issue keys — generate SHA-256 hashed API keys with scopes. Step 2: Enforce limits — sliding-window rate limiting via Redis, zero infra. Step 3: Track usage — real-time dashboard + Stripe billing sync. Each step has a small icon, number badge, title, 1-line description.
+
+FEATURES GRID: 6 cards in 2x3 grid. Cards: (1) Rate limiting — sliding window + token bucket algos, (2) Key management — create, rotate, revoke in one click, (3) Usage analytics — real-time charts per key and plan, (4) Stripe billing — metered usage, auto-sync per request, (5) Email alerts — 80% limit warnings and breach notifications, (6) SDK ready — Express and Fastify middleware in 5 lines. Each card has icon, title, 1-line description. Subtle animated border glow on hover.
+
+PRICING: 3-tier cards. Free ($0 — 1K req/day, 3 keys, community support), Pro ($9/mo — 100K req/day, unlimited keys, email support, analytics), Enterprise (custom pricing — unlimited, SLA, dedicated support). Pro card is highlighted with accent border. Each card has feature checklist with checkmarks.
+
+FOOTER: Logo + tagline, links column (Product, Docs, GitHub, Status), legal line.
+
+
+
+Build the main dashboard at route /dashboard (app/dashboard/page.tsx).
+
+LAYOUT: Left sidebar (240px) + main content area. Sidebar has: APIGuard logo at top, nav items with Lucide icons: Overview (LayoutDashboard), API Keys (Key), Usage (BarChart2), Billing (CreditCard), Settings (Settings), Team (Users). Active state: accent blue bg pill. Bottom of sidebar: user avatar + name + plan badge.
+
+TOP STATS ROW: 4 metric cards in a row.
+- Total requests today (number in JetBrains Mono, green if under limit)
+- Active API keys (count)
+- Rate limit hits (number, red if nonzero)
+- Current plan + usage % (progress bar)
+
+USAGE CHART: Full-width area chart using Recharts. X-axis: last 7 days. Y-axis: requests. Two lines: total requests (blue) and rate-limited requests (red). Chart title: Request volume. Time range toggle: 24h / 7d / 30d (pills top right of chart).
+
+API KEYS TABLE: Below the chart. Columns: Key name, Prefix (monospace), Scopes, Requests today, Rate limit, Status (Active/Revoked badge), Created, Actions (3-dot menu: Copy prefix, Rotate, Revoke). Empty state: illustration + Create your first API key button. Pagination at bottom.
+
+QUICK ACTIONS BANNER: Horizontal card with: Create new key button, View usage docs link, Upgrade plan CTA (if on free tier).
+
+
+
+Build two things:
+
+A) CREATE KEY MODAL (components/CreateKeyModal.tsx):
+Triggered by Create new key button. Full-screen overlay with centered modal card (max-width 480px).
+Fields:
+- Key name (text input, placeholder: e.g. production-backend)
+- Scopes (multi-select checkboxes: read, write, delete, admin)
+- Rate limit per minute (number input, default 100)
+- Rate limit per day (number input, default 10000)
+- Expiry (select: Never / 30 days / 90 days / 1 year)
+On submit: show ONE-TIME key reveal screen — full key in monospace with yellow warning banner: Copy this key now. You will never see it again. Copy to clipboard button. Done button closes modal.
+
+B) KEY DETAIL PAGE at /dashboard/keys/[keyId]:
+Header: Key name as h1, prefix in monospace pill, status badge, Created date, Last used date.
+Two-column layout:
+Left: Usage chart for this specific key (7d area chart). Below: recent requests log — table with timestamp, endpoint, status code (200/429), response time ms.
+Right: Key settings card — editable rate limits, scopes, expiry. Save button. Danger zone section with Revoke key button (red, confirmation dialog).
+
+
+
+
+
+
+Build the billing page at /dashboard/billing (app/dashboard/billing/page.tsx).
+
+CURRENT PLAN CARD: Top of page. Shows plan name badge, billing cycle, next invoice date, current period usage (requests used / total allowed) as a progress bar. If Free: prominent Upgrade to Pro CTA button. If Pro: Manage subscription button (opens Stripe portal).
+
+USAGE BREAKDOWN TABLE: Current billing period. Columns: Date, API key name, Requests, Rate-limited, Billable requests. Summary row at bottom: total. Export as CSV button top right.
+
+PLAN COMPARISON TABLE: Below usage. Side-by-side Free vs Pro vs Enterprise. Rows: Price, Requests/day, API keys, Analytics, Email alerts, Support, SLA. Current plan highlighted. Upgrade button on Pro column.
+
+BILLING HISTORY TABLE: Past invoices. Columns: Date, Amount, Status (Paid/Failed badge), Invoice PDF download link (Lucide Download icon). Empty state if no history yet.
+
+
+
+
+Build the docs quickstart page at /docs (app/docs/page.tsx).
+
+LAYOUT: Two-column. Left: sticky table of contents (nav with anchor links). Right: scrollable content.
+
+SECTIONS IN ORDER:
+
+INSTALLATION: Code block showing: npm install apiguard. Tabs for npm / yarn / pnpm.
+
+INTEGRATION: Code block with syntax highlighting. Show the 5-line Express middleware. Tab switcher: Express / Fastify / Next.js middleware.
+
+AUTHENTICATION: Code block showing how to pass the API key in Authorization header. Show both Bearer token and x-api-key header variants.
+
+RATE LIMIT RESPONSE: Show the 429 JSON response structure. Show the X-RateLimit-* response headers table (header name, type, description).
+
+SCOPES REFERENCE: Table with scope name, what it allows, example use case.
+
+ERROR CODES TABLE: Code, meaning, when it occurs. Codes: 401 (invalid key), 403 (insufficient scope), 429 (rate limited), 402 (plan limit exceeded).
+
+Each code block has a copy button in the top right corner. Syntax highlighting in dark theme matching the site palette.
+
+
+
+GLOBAL RULES — apply to every component and page:
+
+1. All number values (request counts, response times, key prefixes) use font-family: JetBrains Mono.
+2. Status badges: Active = green bg + green text, Revoked = red, Rate-limited = amber, Pending = gray. Always use filled pill badges, not just colored text.
+3. All tables have hover row highlight (subtle bg shift), sortable column headers (show sort icon on hover).
+4. Empty states are never just blank — always have a centered icon + heading + subtext + CTA button.
+5. Loading states use skeleton shimmer animation, not spinners.
+6. All destructive actions (revoke key, cancel plan) require a confirmation dialog with red confirm button and cancel option.
+7. Toast notifications (top-right) for all async actions: success (green), error (red), loading (blue spinner).
+8. Mobile responsive: sidebar collapses to bottom nav on <768px. Tables scroll horizontally.
+9. No Lorem Ipsum — use realistic developer-context placeholder text everywhere.
+10. Export all components from an index.ts barrel file.
+
+
+
+
